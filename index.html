@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>勇气行动 | 现实就是真理，省钱就是赚钱</title>
+<meta name="description" content="勇气行动：陕西移动话费羊毛全家桶——折扣充话费、秦币任务与自动化脚本、话费薅羊毛开源玩法，以及我的省钱思考。" />
+<link rel="icon" type="image/png" href="logo.png" />
+<style>
+  /* ========== 设计变量（参考 LENAMKT 编辑风） ========== */
+  :root {
+    /* 深色主题：文字浅色，适配星空→黄昏视频背景 */
+    --paper: #f2f1ee;              /* 主文字：米白 */
+    --ink: #f2f1ee;                /* 强调文字/图标底：米白 */
+    --muted: #b9b7b1;              /* 次要文字：浅灰 */
+    --line: rgba(242, 241, 238, 0.22); /* 分隔线：浅色半透明 */
+    --accent: #ff6a4d;             /* 勇气红：提亮适配深底 */
+    --accent-blue: #8c9cff;        /* 辅助钴蓝 */
+    --tag-ok-bg: rgba(90, 170, 120, .22);
+    --tag-ok-text: #8fd7a8;
+    --tag-wait-bg: rgba(241, 200, 75, .18);
+    --tag-wait-text: #f1d27a;
+    --card: rgba(28, 28, 34, 0.55); /* 卡片：深色半透明 */
+    --serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+    --sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --max-w: 1080px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: auto; }
+
+  /* ===== 整站滚动视频背景（钉在视口，内容浮在其上） ===== */
+  #scrollbg { position: fixed; inset: 0; z-index: -3; background: #0a0a10; }
+  #scrollbg canvas { width: 100%; height: 100%; display: block; }
+  .bg-shade { position: fixed; inset: 0; z-index: -2; pointer-events: none;
+              background: linear-gradient(180deg, rgba(6,8,18,.42), rgba(6,8,18,.30) 45%, rgba(8,8,14,.46)); }
+  .bg-glow { position: fixed; inset: 0; z-index: -2; pointer-events: none; opacity: 0;
+             background: radial-gradient(130% 90% at 62% 62%, rgba(255,206,140,.34), rgba(255,150,80,.10) 42%, transparent 72%);
+             mix-blend-mode: screen; }
+
+  body {
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.75;
+    font-size: 16px;
+    position: relative;
+  }
+  a { color: inherit; text-decoration: none; }
+  img { max-width: 100%; }
+
+  .wrap { max-width: var(--max-w); margin: 0 auto; padding: 0 24px; }
+
+  /* ========== 顶部导航 ========== */
+  header.nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(14, 14, 20, 0.66);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid transparent;
+    transition: border-color .3s;
+  }
+  header.nav.scrolled { border-bottom-color: var(--line); }
+  .nav-inner {
+    max-width: var(--max-w); margin: 0 auto; padding: 16px 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; line-height: 1.2; }
+  .logo .logo-img { width: 34px; height: 34px; object-fit: contain; }
+  .logo strong { font-family: var(--serif); font-size: 20px; letter-spacing: 2px; font-weight: 900; }
+  .logo span { font-size: 11px; color: var(--muted); letter-spacing: 1px; }
+  nav.menu { display: flex; gap: 4px; align-items: center; }
+  nav.menu a {
+    display: inline-flex; gap: 6px; align-items: baseline;
+    padding: 6px 12px; border-radius: 999px; font-size: 14px; color: var(--muted);
+    transition: color .2s, background .2s;
+  }
+  nav.menu a:hover { color: var(--ink); background: rgba(242,241,238,.10); }
+  nav.menu a .no { font-family: var(--mono); font-size: 11px; color: var(--accent); }
+  .nav-social { display: flex; gap: 12px; font-size: 13px; color: var(--muted); }
+  .nav-social a:hover { color: var(--accent); }
+  @media (max-width: 760px) {
+    nav.menu .txt { display: none; }
+    nav.menu a { padding: 6px 8px; }
+    .nav-social { display: none; }
+  }
+
+  /* ========== Hero ========== */
+  .hero { padding: 72px 0 72px; border-bottom: 1px solid var(--line); }
+  .hero-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: center; }
+  .hero .hi {
+    font-size: 14px; color: var(--muted); letter-spacing: 3px;
+    font-family: var(--mono); margin-bottom: 18px;
+  }
+  .hero h1 {
+    font-family: var(--serif); font-weight: 900;
+    font-size: clamp(40px, 7vw, 72px); line-height: 1.25; letter-spacing: 2px;
+    margin-bottom: 28px;
+  }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero p.lead { max-width: 640px; color: var(--muted); font-size: 16px; margin-bottom: 40px; }
+  .hero p.lead strong { color: var(--ink); }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; }
+  /* 手写"勇"字图标：透明 PNG 悬浮展示 */
+  .hero-badge { position: relative; display: flex; justify-content: center; align-items: center; min-height: 340px; }
+  .hero-badge::before {
+    content: ""; position: absolute; width: min(380px, 90%); aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle, rgba(200,52,31,.13) 0%, rgba(76,92,255,.07) 45%, transparent 72%);
+  }
+  .hero-badge::after {
+    content: ""; position: absolute; width: min(310px, 68%); aspect-ratio: 1; border-radius: 50%;
+    border: 1px dashed rgba(242,241,238,.28);
+    animation: spin 40s linear infinite;
+  }
+  .hero-badge img {
+    position: relative; width: min(280px, 58vw); object-fit: contain;
+    filter: drop-shadow(0 22px 44px rgba(0,0,0,.5));
+    background: rgba(247,247,244,.92);
+    border-radius: 50%; padding: 18px;
+    animation: floaty 5.5s ease-in-out infinite;
+  }
+  @keyframes floaty { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-14px) rotate(1.5deg); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-badge img, .hero-badge::after { animation: none; }
+  }
+  @media (max-width: 820px) {
+    .hero { padding: 48px 0 56px; }
+    .hero-grid { grid-template-columns: 1fr; gap: 12px; }
+    .hero-badge { order: -1; min-height: 0; }
+    .hero-badge img { width: 150px; }
+    .hero-badge::before { width: 240px; }
+    .hero-badge::after { width: 195px; }
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 22px; border-radius: 999px; font-size: 15px;
+    border: 1px solid var(--ink); transition: all .2s;
+  }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: #ff8368; border-color: #ff8368; }
+  .btn.ghost:hover { background: rgba(242,241,238,.10); }
+  .btn .arr { font-family: var(--mono); }
+
+  /* ========== 板块通用 ========== */
+  section.block { padding: 88px 0; border-bottom: 1px solid var(--line); }
+  .block-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 14px; }
+  .block-head .no { font-family: var(--mono); font-size: 13px; color: var(--accent); letter-spacing: 2px; }
+  .block-head h2 { font-family: var(--serif); font-weight: 900; font-size: clamp(26px, 4vw, 36px); letter-spacing: 1px; }
+  .block-head .en {
+    font-family: var(--mono); font-size: 11px; letter-spacing: 3px;
+    color: var(--muted); text-transform: uppercase; margin-left: auto;
+  }
+  .block-sub { color: var(--muted); font-size: 15px; max-width: 640px; margin-bottom: 44px; }
+
+  /* 状态标签 */
+  .tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; padding: 3px 10px; border-radius: 999px;
+    white-space: nowrap;
+  }
+  .tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .tag.ok { background: var(--tag-ok-bg); color: var(--tag-ok-text); }
+  .tag.wait { background: var(--tag-wait-bg); color: var(--tag-wait-text); }
+  .tag.plat { background: rgba(242,241,238,.10); color: var(--muted); }
+  .tag.plat::before { display: none; }
+
+  /* ========== 01 内容目录 ========== */
+  .post-list { border-top: 1px solid var(--line); }
+  .post {
+    display: grid; grid-template-columns: 64px 1fr auto auto; gap: 20px;
+    align-items: center; padding: 26px 8px;
+    border-bottom: 1px solid var(--line);
+    transition: background .2s;
+  }
+  .post:hover { background: rgba(242,241,238,.07); }
+  .post .p-no { font-family: var(--mono); font-size: 14px; color: var(--muted); }
+  .post:hover .p-no { color: var(--accent); }
+  .post .p-main .p-title {
+    font-family: var(--serif); font-size: 19px; font-weight: 700;
+    line-height: 1.4; display: inline; transition: color .2s;
+  }
+  .post:hover .p-title { color: var(--accent); }
+  .post .p-main .p-sum { color: var(--muted); font-size: 14px; margin-top: 6px; }
+  .post .p-meta { display: flex; gap: 8px; align-items: center; }
+  .post .p-date { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .post .p-arr { font-family: var(--mono); color: var(--muted); transition: transform .2s, color .2s; }
+  .post:hover .p-arr { transform: translateX(4px); color: var(--accent); }
+  .post.empty-link { cursor: default; }
+  .post.empty-link:hover .p-title { color: var(--ink); }
+  .post.empty-link:hover .p-arr { transform: none; color: var(--muted); }
+  @media (max-width: 700px) {
+    .post { grid-template-columns: 1fr auto; }
+    .post .p-no, .post .p-date { display: none; }
+    .post .p-meta { order: 3; grid-column: 1 / -1; }
+  }
+  .list-more { margin-top: 32px; text-align: center; }
+
+  /* ========== 01 内容搜索 ========== */
+  .search-box { position: relative; margin-bottom: 18px; }
+  .search-box .s-icon {
+    position: absolute; left: 22px; top: 50%; transform: translateY(-50%);
+    font-family: var(--mono); color: var(--muted); font-size: 18px;
+  }
+  .search-box input {
+    width: 100%; padding: 20px 24px 20px 54px;
+    font-size: 16px; font-family: var(--sans);
+    background: var(--card); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 14px;
+    outline: none; transition: border-color .2s, box-shadow .2s;
+  }
+  .search-box input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(255,106,77,.16); }
+  .search-box input::placeholder { color: var(--muted); }
+  .quick-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 30px; }
+  .quick-tags button {
+    border: 1px solid var(--line); background: transparent; color: var(--muted);
+    font-size: 13px; padding: 7px 16px; border-radius: 999px; cursor: pointer;
+    font-family: var(--sans); transition: all .2s;
+  }
+  .quick-tags button:hover { border-color: var(--accent); color: var(--accent); }
+  .quick-tags button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .search-meta {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+    font-size: 13px; color: var(--muted); margin-bottom: 6px;
+    font-family: var(--mono);
+  }
+  .search-empty {
+    padding: 44px 20px; text-align: center; color: var(--muted); font-size: 14px;
+    border: 1px dashed var(--line); border-radius: 14px; margin-top: 14px;
+  }
+  .search-hint {
+    padding: 44px 20px; text-align: center; border: 1px dashed var(--line);
+    border-radius: 14px; margin-top: 14px; color: var(--muted); font-size: 14px;
+  }
+  .search-hint strong { color: var(--ink); font-family: var(--mono); }
+  /* ========== 03 价值观 ========== */
+  .values-box {
+    position: relative; overflow: hidden;
+    background: rgba(10, 11, 20, 0.72); color: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 18px; padding: clamp(32px, 5vw, 64px);
+  }
+  .values-box .v-mark {
+    position: absolute; right: -46px; bottom: -70px; width: 300px;
+    opacity: .1; filter: invert(1); pointer-events: none;
+    transform: rotate(-8deg);
+  }
+  .values-box .v-kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: 3px;
+    color: var(--accent); text-transform: uppercase; margin-bottom: 20px;
+  }
+  .values-box h3 {
+    font-family: var(--serif); font-weight: 900;
+    font-size: clamp(24px, 3.6vw, 34px); line-height: 1.5; margin-bottom: 24px;
+  }
+  .values-box h3 em { font-style: normal; color: var(--accent); }
+  .values-box p.v-text { color: rgba(247,247,244,.78); max-width: 720px; margin-bottom: 16px; font-size: 15px; }
+  .values-box .v-note { color: rgba(247,247,244,.45); font-size: 13px; margin-bottom: 28px; }
+  /* 豹 vs 龟 对比卡 */
+  .v-animals { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 24px 0; }
+  .va-card { border-radius: 12px; padding: 16px 18px; font-size: 13.5px; line-height: 1.75; }
+  .va-card .va-head {
+    font-family: var(--serif); font-weight: 900; font-size: 16px;
+    margin-bottom: 8px; display: flex; gap: 8px; align-items: center;
+  }
+  .va-right { background: rgba(214,60,36,.20); border: 1px solid rgba(236,76,48,.70); color: var(--paper); }
+  .va-right .va-head { color: #ff7052; }
+  .va-left  { background: rgba(76,92,255,.18); border: 1px solid rgba(108,124,255,.60); color: #c8cfff; }
+  .va-left .va-head { color: #93a4ff; }
+  @media (max-width: 640px) { .v-animals { grid-template-columns: 1fr; } }
+  /* 左右配对：胶囊流式（省空间） */
+  .v-pairs { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 22px 0; align-items: center; }
+  .vp-item { display: inline-flex; align-items: center; gap: 7px; }
+  .vp-left, .vp-right { border-radius: 999px; padding: 6px 13px; font-size: 13px; line-height: 1.5; white-space: nowrap; }
+  .vp-left { background: rgba(76,92,255,.18); color: #c8cfff; border: 1px solid rgba(108,124,255,.6); }
+  .vp-arrow { color: var(--accent); font-family: var(--mono); font-size: 13px; }
+  .vp-right { background: rgba(214,60,36,.20); color: var(--paper); border: 1px solid rgba(236,76,48,.7); font-weight: 600; }
+  /* 首位高亮：公式的哲学源头 */
+  .vp-star { border: 1px dashed rgba(241,200,75,.5); border-radius: 999px; padding: 5px 14px 5px 12px; }
+  .vp-star .vp-left, .vp-star .vp-right { font-size: 14px; font-weight: 700; }
+  .vp-star .vp-left { border-color: rgba(241,200,75,.55); color: rgba(241,200,75,.95); background: rgba(241,200,75,.08); }
+  .vp-star .vp-arrow::before { content: "★ "; }
+  .v-links { display: flex; flex-wrap: wrap; gap: 10px; }
+  .v-links a {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid rgba(247,247,244,.3); border-radius: 999px;
+    padding: 8px 16px; font-size: 14px; transition: all .2s;
+  }
+  .v-links a:hover { border-color: var(--accent); color: var(--accent); }
+  .v-links .vp { font-family: var(--mono); font-size: 11px; opacity: .6; }
+
+  /* ========== 04 关于 & 平台矩阵 ========== */
+  .about-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; }
+  @media (max-width: 820px) { .about-grid { grid-template-columns: 1fr; gap: 40px; } }
+  .about-story h3 { font-family: var(--serif); font-size: 22px; font-weight: 900; margin-bottom: 16px; }
+  .about-story p { color: var(--muted); font-size: 15px; margin-bottom: 14px; }
+  .plat-list { display: flex; flex-direction: column; gap: 14px; }
+  .plat {
+    display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 20px 22px; transition: transform .2s, box-shadow .2s;
+  }
+  .plat:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(23,23,23,.08); }
+  .plat .pl-name { font-family: var(--serif); font-weight: 900; font-size: 18px; white-space: nowrap; }
+  .plat .pl-mid .pl-acc { font-family: var(--mono); font-size: 12px; color: var(--accent); margin-bottom: 4px; }
+  .plat .pl-mid .pl-desc { font-size: 13px; color: var(--muted); }
+  .plat .pl-arr { font-family: var(--mono); color: var(--muted); }
+  .plat:hover .pl-arr { color: var(--accent); }
+  .plat.is-wait { opacity: .7; }
+  .plat.is-wait .pl-arr { visibility: hidden; }
+
+  /* ========== 工具箱 ========== */
+  .tool-list { display: grid; gap: 16px; }
+  .tool {
+    display: grid; grid-template-columns: auto 1fr auto; gap: 20px; align-items: center;
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 24px 26px; transition: transform .2s, box-shadow .2s, border-color .2s;
+  }
+  .tool:hover { transform: translateY(-3px); box-shadow: 0 10px 26px rgba(23,23,23,.09); border-color: var(--accent); }
+  .tool .t-icon {
+    width: 60px; height: 60px; flex: none; display: flex; align-items: center; justify-content: center;
+    background: var(--accent); color: #fff; border-radius: 14px;
+    font-family: var(--serif); font-weight: 900; font-size: 30px; line-height: 1;
+  }
+  .tool .t-mid .t-tag {
+    display: inline-block; font-family: var(--mono); font-size: 11px; letter-spacing: 1px;
+    color: var(--accent); border: 1px solid var(--accent); border-radius: 20px;
+    padding: 3px 10px; margin-bottom: 8px;
+  }
+  .tool .t-mid .t-name { font-family: var(--serif); font-weight: 900; font-size: 21px; margin-bottom: 8px; }
+  .tool .t-mid .t-desc { font-size: 13px; color: var(--muted); line-height: 1.75; max-width: 620px; }
+  .tool .t-actions { display: flex; flex-direction: column; gap: 10px; }
+  .tool .t-cta {
+    font-family: var(--mono); font-size: 13px; white-space: nowrap; text-decoration: none;
+    text-align: center; background: var(--accent); color: #fff;
+    border: 1px solid var(--accent); border-radius: 10px; padding: 12px 20px;
+    transition: background .2s, color .2s, border-color .2s;
+  }
+  .tool:hover .t-cta { background: #ff8368; border-color: #ff8368; }
+  .tool .t-cta.ghost { background: transparent; color: var(--accent); }
+  .tool:hover .t-cta.ghost { background: var(--accent); color: #fff; border-color: var(--accent); }
+  @media (max-width: 720px) {
+    .tool { grid-template-columns: auto 1fr; gap: 14px; padding: 20px; }
+    .tool .t-icon { width: 48px; height: 48px; font-size: 24px; }
+    .tool .t-actions { grid-column: 1 / -1; flex-direction: row; }
+    .tool .t-cta { flex: 1; }
+  }
+
+  /* ========== 联系条 ========== */
+  .contact-strip {
+    padding: 72px 0; text-align: center;
+  }
+  .contact-strip h2 { font-family: var(--serif); font-weight: 900; font-size: clamp(24px, 4vw, 34px); margin-bottom: 14px; }
+  .contact-strip p { color: var(--muted); margin-bottom: 28px; }
+  .wx-row {
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px;
+  }
+  .wx-label { font-family: var(--mono); font-size: 12px; letter-spacing: 2px; color: var(--muted); }
+  .wx-id { font-family: var(--mono); font-size: 20px; color: var(--ink); }
+  .wx-copy {
+    border: 1px solid var(--accent); background: var(--accent); color: #fff;
+    font-size: 14px; padding: 10px 18px; border-radius: 999px; cursor: pointer;
+    font-family: var(--sans); transition: background .2s, border-color .2s;
+  }
+  .wx-copy:hover { background: var(--accent); border-color: var(--accent); }
+  .wx-copy.done { background: var(--tag-ok-text); border-color: var(--tag-ok-text); }
+
+  /* ========== 公众号二维码弹窗 ========== */
+  .qr-modal {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(23, 23, 23, .55);
+    display: none; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .qr-modal.open { display: flex; }
+  .qr-card {
+    position: relative;
+    background: #f7f7f4; color: #171717; border-radius: 18px;
+    padding: 40px 44px 32px; text-align: center;
+    max-width: 360px; width: 100%;
+    box-shadow: 0 24px 60px rgba(23,23,23,.3);
+    animation: qrIn .25s ease;
+  }
+  @keyframes qrIn { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .qr-card .qr-title { font-family: var(--serif); font-weight: 900; font-size: 22px; margin-bottom: 6px; }
+  .qr-card .qr-sub { font-size: 13px; color: #66645f; margin-bottom: 20px; }
+  .qr-card img {
+    width: 100%; max-width: 240px; display: block; margin: 0 auto 18px;
+    border-radius: 10px; border: 1px solid var(--line);
+  }
+  .qr-card .qr-tip {
+    font-size: 14px;
+    background: #d7ebdd; color: #37765a;
+    border-radius: 999px; padding: 9px 18px; display: inline-block;
+  }
+  .qr-card .qr-close {
+    position: absolute; top: 14px; right: 14px;
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 1px solid rgba(23,23,23,.2); background: transparent;
+    color: #66645f; font-size: 16px; cursor: pointer;
+    font-family: var(--mono);
+  }
+  .qr-card .qr-close:hover { border-color: var(--accent); color: var(--accent); }
+  .contact-strip p strong { color: var(--ink); font-family: var(--mono); }
+
+  /* ========== 页脚 ========== */
+  footer.foot { border-top: 1px solid var(--line); padding: 36px 0 48px; }
+  .foot-inner {
+    max-width: var(--max-w); margin: 0 auto; padding: 0 24px;
+    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    color: var(--muted); font-size: 13px;
+  }
+  .foot-inner strong { font-family: var(--serif); color: var(--ink); letter-spacing: 2px; }
+
+  /* 回到顶部 */
+  .to-top {
+    position: fixed; right: 22px; bottom: 22px; z-index: 90;
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--accent); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); cursor: pointer;
+    opacity: 0; pointer-events: none; transition: opacity .3s;
+    border: none;
+  }
+  .to-top.show { opacity: 1; pointer-events: auto; }
+  .to-top:hover { background: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- ================= 整站滚动视频背景 ================= -->
+<div id="scrollbg"><canvas id="bgCanvas"></canvas></div>
+<div class="bg-shade"></div>
+<div class="bg-glow" id="bgGlow"></div>
+
+<!-- ================= 导航 ================= -->
+<header class="nav" id="top">
+  <div class="nav-inner">
+    <a class="logo" href="#top">
+      <img class="logo-img" src="logo.png" alt="勇气行动" />
+      <span style="display:flex;flex-direction:column;">
+        <strong>勇气行动</strong>
+        <span>现实就是真理，省钱就是赚钱</span>
+      </span>
+    </a>
+    <nav class="menu">
+      <a href="#catalog"><span class="no">01</span><span class="txt">内容搜索</span></a>
+      <a href="#tools"><span class="no">02</span><span class="txt">工具箱</span></a>
+      <a href="#values"><span class="no">03</span><span class="txt">价值观</span></a>
+      <a href="#about"><span class="no">04</span><span class="txt">关于我</span></a>
+      <a href="#contact"><span class="no">05</span><span class="txt">联系我</span></a>
+    </nav>
+    <div class="nav-social">
+      <a href="#" data-plat-link="公众号">公众号</a>
+      <a href="#" data-plat-link="语雀">语雀</a>
+      <a href="#" data-plat-link="抖音">抖音</a>
+      <a href="#" data-plat-link="快手">快手</a>
+      <a href="#" data-plat-link="B站">B站</a>
+    </div>
+  </div>
+</header>
+
+<!-- ================= Hero ================= -->
+<div class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>欢迎来到<br /><em>勇气行动</em>。</h1>
+      <p class="lead">
+        也许你是从<strong>公众号、抖音、快手或 B 站</strong>来到这里。这里整理了我的<strong>话费省钱玩法</strong>——
+        折扣充话费、秦币任务、自动化脚本，教程全部开源。
+        我写过的内容都收录在下面的<strong>搜索</strong>里，输入关键词就能找到，带时间标记，不刷屏。
+      </p>
+      <div class="hero-cta">
+        <a class="btn primary" href="#catalog">搜一搜我的内容 <span class="arr">↓</span></a>
+        <a class="btn ghost" href="#values">了解我的价值观 <span class="arr">→</span></a>
+      </div>
+    </div>
+    <div class="hero-badge">
+      <img src="logo.png" alt="勇气行动 · 手写「勇」字图标" />
+    </div>
+  </div>
+</div>
+
+<!-- ================= 01 内容搜索 ================= -->
+<section class="block" id="catalog">
+  <div class="wrap">
+    <div class="block-head">
+      <span class="no">01 /</span>
+      <h2>内容搜索</h2>
+      <span class="en">CONTENT SEARCH</span>
+    </div>
+    <p class="block-sub">
+      我在语雀知识库和各平台发布的内容都收录在这里，带时间标记。
+      输入关键词找你想看的——比如「话费」「秦币」「自动化」。
+    </p>
+    <div class="search-box">
+      <span class="s-icon">⌕</span>
+      <input id="searchInput" type="search" autocomplete="off"
+             placeholder="搜索文章关键词：话费、秦币、自动化、云手机、活动…" />
+    </div>
+    <div class="quick-tags" id="quickTags"></div>
+    <div class="search-meta" id="searchMeta"></div>
+    <div class="post-list" id="postList" style="display:none"></div>
+    <div class="search-hint" id="searchHint">
+      共收录 <strong id="postCount">0</strong> 篇内容。<br />
+      在上面的搜索框输入关键词，就能找到我写过的相关文章。
+    </div>
+  </div>
+</section>
+
+<!-- ================= 02 工具箱 ================= -->
+<section class="block" id="tools">
+  <div class="wrap">
+    <div class="block-head">
+      <span class="no">02 /</span>
+      <h2>工具箱</h2>
+      <span class="en">TOOLS</span>
+    </div>
+    <p class="block-sub">
+      这些是我自己做、免费开源的小工具，点开就能下载。
+      第一个是我的价值观分身——把视频文字稿丢给它，帮你判断立场、用现实主义视角解读。
+    </p>
+    <div class="tool-list" id="toolList"><!-- JS 渲染 --></div>
+  </div>
+</section>
+
+<!-- ================= 03 价值观 ================= -->
+<section class="block" id="values">
+  <div class="wrap">
+    <div class="values-box">
+      <img class="v-mark" src="logo.png" alt="" aria-hidden="true" />
+      <div class="v-kicker">03 / VALUES — 我说的「右」是什么</div>
+      <h3>
+        一条公式看懂左右：<br />
+        左 = 理想主义，<em>右 = 现实主义</em>。
+      </h3>
+      <div class="v-animals">
+        <div class="va-card va-left">
+          <div class="va-head">🐢 左 · 理想龟</div>
+          出世的。容易停在空想——慢思考、慢半拍，常常错过最佳时机。
+        </div>
+        <div class="va-card va-right">
+          <div class="va-head">🐆 右 · 现实豹</div>
+          入世的。现实世界里真正创造价值的人、岗位和事，大多是右的——快速判断、小步快跑、快速迭代，时机到了就出手。
+        </div>
+      </div>
+      <p class="v-text">
+        标签对照，套公式自己验证——99% 都对得上：
+      </p>
+      <div class="v-pairs" id="vPairs"><!-- JS 渲染 --></div>
+      <p class="v-text">
+        人不能没有立场。嘴上说不选，行为也会出卖你；不可能都不选，也不可能都选。
+        有时左、有时右，等于自己内部在打架——就像手机后台两个应用抢内存，又像病毒寄生在你身上吸血，代价全是你承担的。所以尽可能别内耗。
+      </p>
+      <p class="v-note">
+        这不是随便选的价值观，是严格审视后的结果——我选右：先算账、再行动，话费能省就省，脚本能动就写。现实就是真理，省钱就是赚钱。
+      </p>
+      <p class="v-note">
+        经常看我内容的朋友会明白这个词在我这里的含义。新朋友可以看下面这几条，是我讲得最清楚的几次。
+      </p>
+      <div class="v-links" id="valueLinks"><!-- JS 渲染 --></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 04 关于我 ================= -->
+<section class="block" id="about">
+  <div class="wrap">
+    <div class="block-head">
+      <span class="no">04 /</span>
+      <h2>关于勇气行动</h2>
+      <span class="en">ABOUT THIS SITE</span>
+    </div>
+    <div class="about-grid">
+      <div class="about-story">
+        <h3>我为什么做这个网站</h3>
+        <p>
+          社交平台适合发布和分享，但内容发多了很容易被新的盖过去，找起来也麻烦。
+          所以我想有一个自己的地方，把<strong style="color:var(--ink)">话费羊毛的完整玩法、自动化脚本、和我反复讲的价值观</strong>，
+          放在一起，长期整理，随时能找到。
+        </p>
+        <p>
+          我的完整教程都整理在语雀知识库「勇气行动」里（就是上面内容目录的全部来源），
+          公众号负责第一时间发布更新，抖音、快手、B 站负责把玩法讲给大家听。
+          关注下面的账号，或者直接收藏这个网站就好。
+        </p>
+      </div>
+      <div class="plat-list" id="platList"><!-- JS 渲染 --></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 04 联系 ================= -->
+<div class="contact-strip" id="contact">
+  <div class="wrap">
+    <h2>想交流，找得到我</h2>
+    <p>
+      想进薅羊毛交流群、反馈问题，或者聊聊省钱玩法——加微信，简单备注来意就好。
+    </p>
+    <div class="wx-row">
+      <span class="wx-label">微信 / WECHAT</span>
+      <strong class="wx-id" id="wxId">SunnyXia1024</strong>
+      <button class="wx-copy" id="wxCopy">复制微信号</button>
+      <button class="wx-copy" id="wxQrBtn">看二维码关注</button>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin-top:16px">或搜索公众号「勇气行动」——手机扫码关注最方便</p>
+  </div>
+</div>
+
+<!-- ================= 页脚 ================= -->
+<footer class="foot">
+  <div class="foot-inner">
+    <div><img src="logo.png" alt="" style="height:22px;vertical-align:-5px;margin-right:10px;opacity:.9" /><strong>勇气行动</strong>　现实就是真理，省钱就是赚钱</div>
+    <div>© 2026 勇气行动. All rights reserved.</div>
+  </div>
+</footer>
+
+<button class="to-top" id="toTop" aria-label="回到顶部">↑</button>
+
+<!-- ================= 公众号二维码弹窗 ================= -->
+<div class="qr-modal" id="qrModal" role="dialog" aria-label="公众号二维码">
+  <div class="qr-card">
+    <button class="qr-close" id="qrClose" aria-label="关闭">×</button>
+    <div class="qr-title">关注公众号「勇气行动」</div>
+    <div class="qr-sub">微信号 SunnyXia1024 · 话费羊毛与自动化第一时间更新</div>
+    <img src="wechat-qr.png" alt="勇气行动公众号二维码" />
+    <div class="qr-tip">手机：长按识别二维码　·　电脑：微信扫一扫</div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   ★★★ 内容配置区：以后你只需要改这里 ★★★
+   - POSTS：你的文章/视频目录。加一条 = 复制一行改四个字段。
+     date 用内容发布/更新的日期，搜索结果里会显示。
+   - PLATFORMS：平台链接。url 留空 "" 会显示「链接待补」。
+   ========================================================= */
+
+// 自媒体平台（导航、关于页、联系页都会用这份数据）
+// qr: true 表示点击弹出公众号二维码（关注页没有公开网址，二维码是标准做法）
+const PLATFORMS = [
+  { name: "公众号", account: "勇气行动", desc: "第一时间发布：话费羊毛、秦币自动化、活动更新", qr: true },
+  { name: "语雀",   account: "单核 · 勇气行动", desc: "全部教程的知识库：入门/中阶/高阶完整体系", url: "https://www.yuque.com/danhe/yqxd" },
+  { name: "抖音",   account: "勇气行动", desc: "短平快：省钱技巧与日常更新", url: "" },
+  { name: "快手",   account: "勇气行动", desc: "同抖音内容，老铁优先版", url: "https://www.kuaishou.com/profile/3xr56v6ut6r3cde" },
+  { name: "B站",    account: "勇气行动", desc: "长视频：完整拆解一个话题", url: "" },
+];
+
+// 文章/视频目录（搜索数据源）
+const POSTS = [
+  { title: "最新秦币自动化脚本下载",               summary: "适配云手机，复制后导入贝利自动 app 直接执行。",         platform: "语雀", date: "2025-07-30", url: "https://www.yuque.com/danhe/yqxd/bzwbh281ex85qmok" },
+  { title: "秦币自动化",                           summary: "秦币任务自动化教程，当前版本 v5.6.12。",               platform: "语雀", date: "2025-07-27", url: "https://www.yuque.com/danhe/yqxd/hgg34lcy24chmpql" },
+  { title: "话费中阶玩法 · 秦币任务（节流）",       summary: "做任务攒秦币换话费，从基础任务到进阶组合。",           platform: "语雀", date: "2025-07-11", url: "https://www.yuque.com/danhe/yqxd/dlvg86u04fm4fcet" },
+  { title: "话费高阶玩法 · 话费薅羊毛（开源）",     summary: "能反向赚话费的开源玩法合集，节流变开源。",             platform: "语雀", date: "2025-07-11", url: "https://www.yuque.com/danhe/yqxd/lpa9l9oog0dkca54" },
+  { title: "自动化相关",                           summary: "各类自动化工具与脚本玩法合集。",                       platform: "语雀", date: "2025-07-11", url: "https://www.yuque.com/danhe/yqxd/xozlsepwvx6fxgzh" },
+  { title: "话费入门玩法 · 折扣充话费（节流）",     summary: "移动官方折扣充值渠道教程，每月固定开销直接降。",       platform: "语雀", date: "2025-03-25", url: "https://www.yuque.com/danhe/yqxd/xmkpv74gbysr6110" },
+  { title: "陕西移动活动大全（入门/中阶/高阶）",   summary: "陕西移动各类活动汇总，从入门到高阶一次看全。",         platform: "语雀", date: "2025-03-25", url: "https://www.yuque.com/danhe/yqxd/ttnf35b4r2pldpii" },
+  { title: "云手机云电脑相关",                     summary: "云手机/云电脑的选用与搭建，自动化跑任务的基础设施。", platform: "语雀", date: "2025-03-24", url: "https://www.yuque.com/danhe/yqxd/pmdrp13k8tewol9l" },
+  { title: "云端私人网址仓库",                     summary: "我常用和推荐的实用网址导航，云端随时访问。",           platform: "语雀", date: "2026-01-08", url: "https://www.yuque.com/danhe/yqxd/ye2dd5vwiev4ydoe" },
+  { title: "单核的勇气行动公众号入口",             summary: "扫码直达勇气行动公众号，薅羊毛社区总入口。",           platform: "语雀", date: "2024-10-06", url: "https://www.yuque.com/danhe/yqxd/tnupzgoy8xv82gyt" },
+];
+
+// 搜索框下方的快捷关键词（点击直接搜）
+const QUICK_KEYWORDS = ["话费", "秦币", "自动化", "活动", "云手机", "脚本"];
+
+// 价值观：左右标签配对（左 = 理想主义 → 右 = 现实主义），用户可自行增删
+const VALUE_PAIRS = [
+  { left: "理性主义",     right: "经验主义", star: true },
+  { left: "乌托邦",       right: "摸着石头过河" },
+  { left: "情怀",         right: "性价比" },
+  { left: "愿景先行",     right: "条件先行" },
+  { left: "平均分配",     right: "多劳多得" },
+  { left: "靠觉悟",       right: "靠规则" },
+  { left: "宏大叙事",     right: "具体小事" },
+  { left: "感动自己",     right: "算清账目" },
+  { left: "明天会更好",   right: "先干完手头的" },
+  { left: "世界大同",     right: "过好自己" },
+  { left: "应然世界",     right: "实然世界" },
+  { left: "结果平等",     right: "机会平等" },
+  { left: "男女平等",     right: "传统男女有别" },
+  { left: "多元性别 · LGBT", right: "生理性别" },
+];
+
+// 价值观板块：推荐内容入口（qr: true = 弹公众号二维码）
+const VALUE_LINKS = [
+  { label: "去公众号看我的完整表达", qr: true },
+  { label: "语雀知识库：勇气行动",   url: "https://www.yuque.com/danhe/yqxd" },
+];
+
+// 工具箱：免费开源工具，点按钮直达下载/仓库。加一个工具 = 复制一个对象改字段；links 可放多个按钮。
+const TOOLS = [
+  {
+    icon: "幕",
+    tag: "本地工具 · 免费开源",
+    name: "YB 字幕提取工具",
+    desc: "把 YouTube / B站视频一键转成带时间戳的纯文字稿。绿色版解压双击就能用，不用装 Python；有现成字幕直接抓，没有就自动用 AI 语音转写。全程本地运行、识别不联网、免费。做内容拆解、喂给 AI 分析，粘个链接就行。",
+    links: [
+      { cta: "GitHub 下载 ↗", url: "https://github.com/sunnyxia0722/yb-subtitle-tool/releases/tag/v1.0.0", primary: true },
+      { cta: "Gitee 仓库 ↗", url: "https://gitee.com/progxg/yb-subtitle-tool" },
+    ],
+  },
+];
+
+// 微信号（联系区的复制按钮用）
+const WECHAT_ID = "SunnyXia1024";
+
+/* ============ 以下为渲染逻辑，一般不用改 ============ */
+
+const $ = (s) => document.querySelector(s);
+
+function emptyTip() {
+  const t = document.createElement("span");
+  t.className = "tag wait";
+  t.textContent = "链接待补";
+  return t;
+}
+
+// 公众号二维码弹窗开关
+const qrModal = $("#qrModal");
+function openQr() { qrModal.classList.add("open"); }
+function closeQr() { qrModal.classList.remove("open"); }
+$("#qrClose").addEventListener("click", closeQr);
+qrModal.addEventListener("click", (e) => { if (e.target === qrModal) closeQr(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeQr(); });
+
+// 平台链接：有 url 的正常跳转；qr=true 弹二维码；没有的点击后轻提示
+document.querySelectorAll("[data-plat-link]").forEach((a) => {
+  const name = a.getAttribute("data-plat-link");
+  const p = PLATFORMS.find((x) => x.name === name);
+  if (p && p.qr) { a.addEventListener("click", (e) => { e.preventDefault(); openQr(); }); }
+  else if (p && p.url) { a.href = p.url; a.target = "_blank"; a.rel = "noopener"; }
+  else {
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      alert("「" + name + "」的链接还没有填。\n打开网站源码，在顶部的 PLATFORMS 配置里填上 url 即可。");
+    });
+  }
+});
+
+// 内容搜索
+const postList = $("#postList");
+const searchHint = $("#searchHint");
+const searchMeta = $("#searchMeta");
+const input = $("#searchInput");
+$("#postCount").textContent = POSTS.length;
+
+function renderResults(list, keyword) {
+  postList.innerHTML = "";
+  searchHint.style.display = "none";
+  postList.style.display = "";
+  searchMeta.style.display = "flex";
+  searchMeta.innerHTML = "<span>找到 " + list.length + " 篇「" + keyword + "」相关内容</span><span>按更新时间排序</span>";
+  if (!list.length) {
+    postList.style.display = "none";
+    searchMeta.style.display = "none";
+    const empty = document.createElement("div");
+    empty.className = "search-empty";
+    empty.innerHTML = "没有找到「" + keyword + "」相关的内容。<br/>换个关键词试试，或者去公众号翻一翻。";
+    postList.after(empty);
+    const prev = document.querySelector(".search-empty.tmp");
+    if (prev && prev !== empty) prev.remove();
+    empty.classList.add("tmp");
+    return;
+  }
+  document.querySelectorAll(".search-empty.tmp").forEach((e) => e.remove());
+  list.forEach((p, i) => {
+    const el = document.createElement("a");
+    el.className = "post" + (p.url ? "" : " empty-link");
+    if (p.url) { el.href = p.url; el.target = "_blank"; el.rel = "noopener"; }
+    el.innerHTML =
+      '<span class="p-no">' + String(i + 1).padStart(2, "0") + '</span>' +
+      '<span class="p-main"><span class="p-title">' + p.title + '</span>' +
+      '<div class="p-sum">' + p.summary + '</div></span>' +
+      '<span class="p-meta"><span class="tag plat">' + p.platform + '</span>' +
+      (p.url ? "" : emptyTip().outerHTML) + '</span>' +
+      '<span class="p-date">' + p.date + '</span>' +
+      '<span class="p-arr">' + (p.url ? "↗" : "·") + '</span>';
+    postList.appendChild(el);
+  });
+}
+
+function doSearch(keyword) {
+  const kw = keyword.trim();
+  if (!kw) {
+    postList.style.display = "none";
+    postList.innerHTML = "";
+    searchMeta.style.display = "none";
+    searchHint.style.display = "";
+    document.querySelectorAll(".search-empty.tmp").forEach((e) => e.remove());
+    return;
+  }
+  const lowered = kw.toLowerCase();
+  const hits = POSTS.filter((p) =>
+    (p.title + p.summary + p.platform).toLowerCase().includes(lowered)
+  );
+  renderResults(hits, kw);
+}
+
+input.addEventListener("input", () => doSearch(input.value));
+
+// 快捷关键词
+const quickTags = $("#quickTags");
+QUICK_KEYWORDS.forEach((kw) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = kw;
+  b.addEventListener("click", () => {
+    input.value = kw;
+    doSearch(kw);
+    quickTags.querySelectorAll("button").forEach((x) => x.classList.remove("active"));
+    b.classList.add("active");
+  });
+  quickTags.appendChild(b);
+});
+
+// 左右配对渲染（胶囊流式）
+const vPairs = $("#vPairs");
+vPairs.innerHTML = VALUE_PAIRS.map((p) =>
+  '<span class="vp-item' + (p.star ? " vp-star" : "") + '"><span class="vp-left">' + p.left + '</span><span class="vp-arrow">→</span><span class="vp-right">' + p.right + '</span></span>'
+).join("");
+
+// 价值观推荐链接
+const vLinks = $("#valueLinks");
+VALUE_LINKS.forEach((v) => {
+  const a = document.createElement("a");
+  if (v.qr) { a.href = "#contact"; a.addEventListener("click", (e) => { e.preventDefault(); openQr(); }); }
+  else { a.href = v.url; a.target = "_blank"; a.rel = "noopener"; }
+  a.innerHTML = v.label + '<span class="vp">↗</span>';
+  vLinks.appendChild(a);
+});
+
+// 平台矩阵（关于页）
+const platList = $("#platList");
+PLATFORMS.forEach((p) => {
+  const empty = !p.url && !p.qr;
+  const el = document.createElement("a");
+  el.className = "plat" + (empty ? " is-wait" : "");
+  if (p.qr) {
+    el.addEventListener("click", (e) => { e.preventDefault(); openQr(); });
+  } else if (p.url) {
+    el.href = p.url; el.target = "_blank"; el.rel = "noopener";
+  } else {
+    el.addEventListener("click", (e) => { e.preventDefault(); alert("「" + p.name + "」的链接还没有填，在 PLATFORMS 配置里补上 url 即可。"); });
+  }
+  el.innerHTML =
+    '<span class="pl-name">' + p.name + '</span>' +
+    '<span class="pl-mid"><div class="pl-acc">@ ' + p.account + '</div>' +
+    '<div class="pl-desc">' + p.desc + '</div></span>' +
+    '<span class="pl-arr">' + (p.qr ? "码" : empty ? "待填" : "↗") + '</span>';
+  platList.appendChild(el);
+});
+
+// 工具箱
+const toolList = $("#toolList");
+TOOLS.forEach((t) => {
+  const el = document.createElement("div");
+  el.className = "tool";
+  const actions = (t.links || []).map((l, i) =>
+    '<a class="t-cta' + (l.primary ? '' : ' ghost') + '" href="' + l.url +
+    '" target="_blank" rel="noopener">' + l.cta + '</a>'
+  ).join("");
+  el.innerHTML =
+    '<span class="t-icon">' + t.icon + '</span>' +
+    '<span class="t-mid"><div class="t-tag">' + t.tag + '</div>' +
+    '<div class="t-name">' + t.name + '</div>' +
+    '<div class="t-desc">' + t.desc + '</div></span>' +
+    '<span class="t-actions">' + actions + '</span>';
+  toolList.appendChild(el);
+});
+
+// 公众号二维码按钮（联系区）
+$("#wxQrBtn").addEventListener("click", openQr);
+
+// 微信号复制
+const wxCopy = $("#wxCopy");
+wxCopy.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(WECHAT_ID);
+    wxCopy.textContent = "已复制 ✓";
+    wxCopy.classList.add("done");
+    setTimeout(() => { wxCopy.textContent = "复制微信号"; wxCopy.classList.remove("done"); }, 2000);
+  } catch (e) {
+    prompt("全选复制下面的微信号：", WECHAT_ID);
+  }
+});
+
+// 导航滚动状态 + 回到顶部
+const nav = document.querySelector("header.nav"), toTop = $("#toTop");
+window.addEventListener("scroll", () => {
+  nav.classList.toggle("scrolled", window.scrollY > 10);
+  toTop.classList.toggle("show", window.scrollY > 600);
+}, { passive: true });
+toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+/* =========================================================
+   整站滚动视频背景
+   - 页面从最上滚到最下 = 帧序列从第一帧播到最后一帧
+   - 往下滚正放，往上滚倒放，不滚就停住
+   ========================================================= */
+(function () {
+  const TOTAL = 109;
+  const TRANS_START = 31, TRANS_END = 41;
+  const cv = document.getElementById("bgCanvas");
+  const ctx = cv.getContext("2d");
+  const glow = document.getElementById("bgGlow");
+  const frames = new Array(TOTAL);
+  let idx = -1, ticking = false, ready = false;
+
+  function glowOpacity(i) {
+    if (i <= TRANS_START || i >= TRANS_END) return 0;
+    const mid = (TRANS_START + TRANS_END) / 2;
+    const half = (TRANS_END - TRANS_START) / 2;
+    const t = 1 - Math.abs(i - mid) / half;
+    return (t * t * (3 - 2 * t) * 0.5).toFixed(3);
+  }
+
+  function sizeCanvas() {
+    cv.width = Math.floor(window.innerWidth);
+    cv.height = Math.floor(window.innerHeight);
+    if (ready) render();
+  }
+
+  function paint(img) {
+    if (!img) return;
+    const cw = cv.width, ch = cv.height;
+    const ir = img.width / img.height, cr = cw / ch;
+    let sw, sh, sx, sy;
+    if (ir > cr) { sh = img.height; sw = sh * cr; sx = (img.width - sw) / 2; sy = 0; }
+    else { sw = img.width; sh = sw / cr; sx = 0; sy = (img.height - sh) / 2; }
+    ctx.clearRect(0, 0, cw, ch);
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch);
+  }
+
+  function render() {
+    if (!ready || ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      const next = Math.min(TOTAL - 1, Math.max(0, Math.round(p * (TOTAL - 1))));
+      if (next !== idx) {
+        idx = next;
+        let img = frames[idx];
+        if (img) {
+          paint(img);
+          glow.style.opacity = glowOpacity(idx);
+        } else {
+          // 目标帧未加载：用最近的已加载帧顶上，避免闪黑
+          let d = 0, found = -1;
+          while (d < TOTAL && found < 0) {
+            if (idx - d >= 0 && frames[idx - d]) found = idx - d;
+            else if (idx + d < TOTAL && frames[idx + d]) found = idx + d;
+            d++;
+          }
+          if (found >= 0) { paint(frames[found]); glow.style.opacity = 0; }
+        }
+      }
+      ticking = false;
+    });
+  }
+
+  function onScroll() { render(); }
+
+  const first = new Image();
+  first.onload = function () {
+    frames[0] = first; ready = true;
+    paint(first); render();
+  };
+  first.src = "frames/w_001.webp";
+
+  for (let i = 1; i < TOTAL; i++) {
+    const im = new Image();
+    im.onload = function () { frames[i] = im; };
+    im.src = "frames/w_" + String(i + 1).padStart(3, "0") + ".webp";
+  }
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", sizeCanvas);
+  sizeCanvas();
+})();
+</script>
+</body>
+</html>
