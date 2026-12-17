@@ -39,6 +39,39 @@
              background: radial-gradient(130% 90% at 62% 62%, rgba(255,206,140,.34), rgba(255,150,80,.10) 42%, transparent 72%);
              mix-blend-mode: screen; }
 
+  /* ===== 吉祥物叙事层：理想龟 / 现实豹 随滚动转场浮现 ===== */
+  .mascot-layer { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+  .mascot {
+    position: absolute; left: 58%; top: 46%;
+    transform: translate(-50%, calc(-50% + 26px)) scale(.94);
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+    opacity: 0; will-change: opacity, transform;
+  }
+  .mascot::before {
+    content: ""; position: absolute; left: 50%; top: 40%;
+    width: min(66vh, 720px); aspect-ratio: 1; transform: translate(-50%, -50%);
+    border-radius: 50%; z-index: -1;
+  }
+  .mascot-turtle::before { background: radial-gradient(circle, rgba(72,132,255,.32), rgba(72,132,255,.07) 46%, transparent 70%); }
+  .mascot-cheetah::before { background: radial-gradient(circle, rgba(255,148,66,.30), rgba(255,150,70,.07) 46%, transparent 70%); }
+  .mascot-orb {
+    width: min(40vh, 430px); aspect-ratio: 1; border-radius: 50%; overflow: hidden;
+    -webkit-mask-image: radial-gradient(circle at 50% 42%, #000 50%, rgba(0,0,0,.68) 70%, transparent 88%);
+            mask-image: radial-gradient(circle at 50% 42%, #000 50%, rgba(0,0,0,.68) 70%, transparent 88%);
+  }
+  .mascot-orb img { width: 100%; height: 100%; object-fit: cover; object-position: center 36%; display: block; }
+  .mascot-cap { text-align: center; line-height: 1.3; }
+  .mascot-cap .mk { display: block; font: 600 11px/1 var(--mono); letter-spacing: 3px; opacity: .72; margin-bottom: 9px; }
+  .mascot-cap strong { display: block; font-family: var(--serif); font-weight: 900; font-size: 30px; letter-spacing: 2px; }
+  .mascot-cap .ms { display: block; font-size: 13px; opacity: .82; margin-top: 7px; }
+  .mascot-turtle .mascot-cap strong { color: #9cc4ff; text-shadow: 0 2px 20px rgba(0,0,0,.7); }
+  .mascot-cheetah .mascot-cap strong { color: #ffc08a; text-shadow: 0 2px 20px rgba(0,0,0,.7); }
+  .mascot-cap span, .mascot-cap strong { text-shadow: 0 2px 16px rgba(0,0,0,.75); }
+  @media (max-width: 640px) {
+    .mascot { left: 50%; top: 42%; }
+    .mascot-orb { width: min(52vw, 320px); }
+  }
+
   body {
     background: transparent;
     color: var(--ink);
@@ -114,10 +147,8 @@
     animation: spin 40s linear infinite;
   }
   .hero-badge img {
-    position: relative; width: min(280px, 58vw); object-fit: contain;
-    filter: drop-shadow(0 22px 44px rgba(0,0,0,.5));
-    background: rgba(247,247,244,.92);
-    border-radius: 50%; padding: 18px;
+    position: relative; width: min(310px, 64vw); object-fit: contain;
+    filter: drop-shadow(0 8px 26px rgba(0,0,0,.55));
     animation: floaty 5.5s ease-in-out infinite;
   }
   @keyframes floaty { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-14px) rotate(1.5deg); } }
@@ -257,18 +288,30 @@
   .values-box h3 em { font-style: normal; color: var(--accent); }
   .values-box p.v-text { color: rgba(247,247,244,.78); max-width: 720px; margin-bottom: 16px; font-size: 15px; }
   .values-box .v-note { color: rgba(247,247,244,.45); font-size: 13px; margin-bottom: 28px; }
-  /* 豹 vs 龟 对比卡 */
-  .v-animals { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 24px 0; }
-  .va-card { border-radius: 12px; padding: 16px 18px; font-size: 13.5px; line-height: 1.75; }
-  .va-card .va-head {
-    font-family: var(--serif); font-weight: 900; font-size: 16px;
-    margin-bottom: 8px; display: flex; gap: 8px; align-items: center;
+  /* 理想龟 / 现实豹 对比卡：上下排列 + emoji 小图标（手机/电脑一致） */
+  .v-animals { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 24px 0; }
+  .va-card {
+    display: flex; align-items: flex-start; gap: 16px;
+    padding: 18px 22px; border-radius: 14px;
+    font-size: 14px; line-height: 1.75;
+    border: 1px solid rgba(255,255,255,.16);
+    transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
   }
-  .va-right { background: rgba(214,60,36,.20); border: 1px solid rgba(236,76,48,.70); color: var(--paper); }
-  .va-right .va-head { color: #ff7052; }
-  .va-left  { background: rgba(76,92,255,.18); border: 1px solid rgba(108,124,255,.60); color: #c8cfff; }
-  .va-left .va-head { color: #93a4ff; }
-  @media (max-width: 640px) { .v-animals { grid-template-columns: 1fr; } }
+  .va-icon { font-size: 38px; line-height: 1.1; flex: 0 0 auto; filter: drop-shadow(0 4px 10px rgba(0,0,0,.4)); }
+  .va-body { flex: 1; }
+  .va-info .va-head {
+    font-family: var(--serif); font-weight: 900; font-size: 18px;
+    margin-bottom: 6px; letter-spacing: .5px;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  /* 蓝红配色：理想龟钴蓝、现实豹勇气红 */
+  .va-left  { background: rgba(76,92,255,.14); border-color: rgba(108,124,255,.45); color: #c8cfff; }
+  .va-right { background: rgba(214,60,36,.14); border-color: rgba(236,76,48,.50); color: var(--paper); }
+  .va-left  .va-head { color: #7fb2ff; }
+  .va-right .va-head { color: #ff7a6a; }
+  .va-left:hover  { transform: translateY(-3px); border-color: rgba(108,124,255,.85); box-shadow: 0 12px 34px rgba(60,80,220,.25); }
+  .va-right:hover { transform: translateY(-3px); border-color: rgba(236,76,48,.85); box-shadow: 0 12px 34px rgba(220,70,44,.25); }
+  .va-info p { margin: 0; }
   /* 左右配对：胶囊流式（省空间） */
   .v-pairs { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 22px 0; align-items: center; }
   .vp-item { display: inline-flex; align-items: center; gap: 7px; }
@@ -279,7 +322,7 @@
   /* 首位高亮：公式的哲学源头 */
   .vp-star { border: 1px dashed rgba(241,200,75,.5); border-radius: 999px; padding: 5px 14px 5px 12px; }
   .vp-star .vp-left, .vp-star .vp-right { font-size: 14px; font-weight: 700; }
-  .vp-star .vp-left { border-color: rgba(241,200,75,.55); color: rgba(241,200,75,.95); background: rgba(241,200,75,.08); }
+  .vp-star .vp-left { border-color: rgba(108,124,255,.85); color: #c8cfff; background: rgba(76,92,255,.22); }
   .vp-star .vp-arrow::before { content: "★ "; }
   .v-links { display: flex; flex-wrap: wrap; gap: 10px; }
   .v-links a {
@@ -434,6 +477,26 @@
 <div class="bg-shade"></div>
 <div class="bg-glow" id="bgGlow"></div>
 
+<!-- 吉祥物叙事层：理想龟(蓝色星空尾) → 现实豹(黄色夕阳初)，随转场接力 -->
+<div class="mascot-layer" aria-hidden="true">
+  <div class="mascot mascot-turtle" id="mascotTurtle">
+    <div class="mascot-orb"><img src="turtle-cosmos.webp" alt="" /></div>
+    <div class="mascot-cap">
+      <span class="mk">LEFT · 理想</span>
+      <strong>理想龟</strong>
+      <span class="ms">出世的 · 慢思考 · 慢半拍</span>
+    </div>
+  </div>
+  <div class="mascot mascot-cheetah" id="mascotCheetah">
+    <div class="mascot-orb"><img src="cheetah-savanna.webp" alt="" /></div>
+    <div class="mascot-cap">
+      <span class="mk">RIGHT · 现实</span>
+      <strong>现实豹</strong>
+      <span class="ms">入世的 · 快判断 · 快出手</span>
+    </div>
+  </div>
+</div>
+
 <!-- ================= 导航 ================= -->
 <header class="nav" id="top">
   <div class="nav-inner">
@@ -446,8 +509,8 @@
     </a>
     <nav class="menu">
       <a href="#catalog"><span class="no">01</span><span class="txt">内容搜索</span></a>
-      <a href="#tools"><span class="no">02</span><span class="txt">工具箱</span></a>
-      <a href="#values"><span class="no">03</span><span class="txt">价值观</span></a>
+      <a href="#values"><span class="no">02</span><span class="txt">价值观</span></a>
+      <a href="#tools"><span class="no">03</span><span class="txt">工具箱</span></a>
       <a href="#about"><span class="no">04</span><span class="txt">关于我</span></a>
       <a href="#contact"><span class="no">05</span><span class="txt">联系我</span></a>
     </nav>
@@ -477,7 +540,7 @@
       </div>
     </div>
     <div class="hero-badge">
-      <img src="logo.png" alt="勇气行动 · 手写「勇」字图标" />
+      <img src="avatar-transparent.png" alt="勇气行动 · 透明线稿头像" />
     </div>
   </div>
 </div>
@@ -509,40 +572,30 @@
   </div>
 </section>
 
-<!-- ================= 02 工具箱 ================= -->
-<section class="block" id="tools">
-  <div class="wrap">
-    <div class="block-head">
-      <span class="no">02 /</span>
-      <h2>工具箱</h2>
-      <span class="en">TOOLS</span>
-    </div>
-    <p class="block-sub">
-      这些是我自己做、免费开源的小工具，点开就能下载。
-      第一个是我的价值观分身——把视频文字稿丢给它，帮你判断立场、用现实主义视角解读。
-    </p>
-    <div class="tool-list" id="toolList"><!-- JS 渲染 --></div>
-  </div>
-</section>
-
-<!-- ================= 03 价值观 ================= -->
+<!-- ================= 02 价值观 ================= -->
 <section class="block" id="values">
   <div class="wrap">
     <div class="values-box">
       <img class="v-mark" src="logo.png" alt="" aria-hidden="true" />
-      <div class="v-kicker">03 / VALUES — 我说的「右」是什么</div>
+      <div class="v-kicker">02 / VALUES — 我说的「右」是什么</div>
       <h3>
         一条公式看懂左右：<br />
         左 = 理想主义，<em>右 = 现实主义</em>。
       </h3>
       <div class="v-animals">
         <div class="va-card va-left">
-          <div class="va-head">🐢 左 · 理想龟</div>
-          出世的。容易停在空想——慢思考、慢半拍，常常错过最佳时机。
+          <div class="va-icon">🐢</div>
+          <div class="va-body va-info">
+            <div class="va-head">左 · 理想龟</div>
+            <p>出世的。容易停在空想——慢思考、慢半拍，常常错过最佳时机。</p>
+          </div>
         </div>
         <div class="va-card va-right">
-          <div class="va-head">🐆 右 · 现实豹</div>
-          入世的。现实世界里真正创造价值的人、岗位和事，大多是右的——快速判断、小步快跑、快速迭代，时机到了就出手。
+          <div class="va-icon">🐆</div>
+          <div class="va-body va-info">
+            <div class="va-head">右 · 现实豹</div>
+            <p>入世的。现实世界里真正创造价值的人、岗位和事，大多是右的——快速判断、小步快跑、快速迭代，时机到了就出手。</p>
+          </div>
         </div>
       </div>
       <p class="v-text">
@@ -561,6 +614,22 @@
       </p>
       <div class="v-links" id="valueLinks"><!-- JS 渲染 --></div>
     </div>
+  </div>
+</section>
+
+<!-- ================= 03 工具箱 ================= -->
+<section class="block" id="tools">
+  <div class="wrap">
+    <div class="block-head">
+      <span class="no">03 /</span>
+      <h2>工具箱</h2>
+      <span class="en">TOOLS</span>
+    </div>
+    <p class="block-sub">
+      这些是我自己做、免费开源的小工具，点开就能下载。
+      第一个是我的价值观分身——把视频文字稿丢给它，帮你判断立场、用现实主义视角解读。
+    </p>
+    <div class="tool-list" id="toolList"><!-- JS 渲染 --></div>
   </div>
 </section>
 
@@ -899,20 +968,41 @@ toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smoot
    - 往下滚正放，往上滚倒放，不滚就停住
    ========================================================= */
 (function () {
-  const TOTAL = 109;
-  const TRANS_START = 31, TRANS_END = 41;
+  const TOTAL = 99;
+  const TRANS_START = 22, TRANS_END = 53;
   const cv = document.getElementById("bgCanvas");
   const ctx = cv.getContext("2d");
   const glow = document.getElementById("bgGlow");
+  const mascotT = document.getElementById("mascotTurtle");
+  const mascotC = document.getElementById("mascotCheetah");
   const frames = new Array(TOTAL);
   let idx = -1, ticking = false, ready = false;
+
+  // 平滑过渡：edge0→edge1 之间 0→1
+  function smoothstep(edge0, edge1, x) {
+    const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
+    return t * t * (3 - 2 * t);
+  }
+  // 理想龟：蓝色星空尾部登场(帧18满)，转场推进中退场(帧44归零)
+  // 现实豹：转场推进中接力登场，黄色夕阳开头站稳(帧50满)
+  // 两者在转场中点(≈37)附近交接，与背景溶解同步
+  function paintMascots(framePos) {
+    const turtleW = smoothstep(4, 18, framePos) * (1 - smoothstep(26, 42, framePos));
+    const cheetahW = smoothstep(30, 50, framePos);
+    const apply = (el, w, fromY) => {
+      el.style.opacity = w.toFixed(3);
+      el.style.transform = `translate(-50%, calc(-50% + ${((1 - w) * fromY).toFixed(1)}px)) scale(${(0.94 + w * 0.06).toFixed(3)})`;
+    };
+    apply(mascotT, turtleW, 26);
+    apply(mascotC, cheetahW, 26);
+  }
 
   function glowOpacity(i) {
     if (i <= TRANS_START || i >= TRANS_END) return 0;
     const mid = (TRANS_START + TRANS_END) / 2;
     const half = (TRANS_END - TRANS_START) / 2;
     const t = 1 - Math.abs(i - mid) / half;
-    return (t * t * (3 - 2 * t) * 0.5).toFixed(3);
+    return (t * t * (3 - 2 * t) * 0.28).toFixed(3);
   }
 
   function sizeCanvas() {
@@ -938,6 +1028,7 @@ toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smoot
     requestAnimationFrame(function () {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      paintMascots(p * (TOTAL - 1));
       const next = Math.min(TOTAL - 1, Math.max(0, Math.round(p * (TOTAL - 1))));
       if (next !== idx) {
         idx = next;
@@ -978,6 +1069,16 @@ toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smoot
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", sizeCanvas);
   sizeCanvas();
+
+  // 调试用：#p=0.37 直接定位到指定滚动进度（正常访问不受影响）
+  const m = location.hash.match(/^#p=(0?\.\d+)$/);
+  if (m) {
+    const target = parseFloat(m[1]);
+    requestAnimationFrame(function () {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      window.scrollTo(0, max * target);
+    });
+  }
 })();
 </script>
 </body>
