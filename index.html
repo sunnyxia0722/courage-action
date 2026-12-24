@@ -243,14 +243,22 @@
   }
   .search-box input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(255,106,77,.16); }
   .search-box input::placeholder { color: var(--muted); }
-  .quick-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 30px; }
-  .quick-tags button {
-    border: 1px solid var(--line); background: transparent; color: var(--muted);
-    font-size: 13px; padding: 7px 16px; border-radius: 999px; cursor: pointer;
-    font-family: var(--sans); transition: all .2s;
+  .catalog-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px; margin-bottom: 20px; }
+  .cat-btn {
+    text-align: left; cursor: pointer; padding: 20px 22px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    color: var(--ink); font-family: var(--sans); transition: border-color .2s, background .2s;
+    display: flex; flex-direction: column; gap: 6px;
   }
-  .quick-tags button:hover { border-color: var(--accent); color: var(--accent); }
-  .quick-tags button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .cat-btn:hover { border-color: var(--accent); }
+  .cat-btn.active { border-color: var(--accent); background: rgba(255, 106, 77, .14); }
+  .cat-btn .cat-kicker { font: 600 10px/1 var(--mono); letter-spacing: 2px; color: var(--muted); }
+  .cat-btn strong { font-size: 18px; font-weight: 700; letter-spacing: 1px; }
+  .cat-btn .cat-sub { font-size: 12px; color: var(--muted); }
+  @media (max-width: 640px) {
+    .catalog-switch { grid-template-columns: 1fr; }
+  }
   .search-meta {
     display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
     font-size: 13px; color: var(--muted); margin-bottom: 6px;
@@ -265,6 +273,22 @@
     border-radius: 14px; margin-top: 14px; color: var(--muted); font-size: 14px;
   }
   .search-hint strong { color: var(--ink); font-family: var(--mono); }
+  .pager { display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+    gap: 10px; margin-top: 26px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+  .pager button {
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    padding: 8px 14px; border-radius: 10px; cursor: pointer; font-family: var(--sans);
+    font-size: 13px; transition: border-color .2s, color .2s;
+  }
+  .pager button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .pager button:disabled { opacity: .35; cursor: default; }
+  .pager .page-jump { display: inline-flex; align-items: center; gap: 6px; }
+  .pager input {
+    width: 54px; padding: 7px 8px; text-align: center; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    font-family: var(--mono); font-size: 13px; outline: none;
+  }
+  .pager input:focus { border-color: var(--accent); }
   /* ========== 03 价值观 ========== */
   .values-box {
     position: relative; overflow: hidden;
@@ -554,20 +578,31 @@
       <span class="en">CONTENT SEARCH</span>
     </div>
     <p class="block-sub">
-      我在语雀知识库和各平台发布的内容都收录在这里，带时间标记。
-      输入关键词找你想看的——比如「话费」「秦币」「自动化」。
+      文章来自微信公众号「勇气行动」，视频来自 B 站「勇气行动」。<br />
+      两个目录，各自搜索、分页浏览。
     </p>
     <div class="search-box">
       <span class="s-icon">⌕</span>
       <input id="searchInput" type="search" autocomplete="off"
-             placeholder="搜索文章关键词：话费、秦币、自动化、云手机、活动…" />
+             placeholder="搜索文章或视频…" />
     </div>
-    <div class="quick-tags" id="quickTags"></div>
+    <div class="catalog-switch" id="catalogSwitch">
+      <button type="button" class="cat-btn active" data-cat="articles">
+        <span class="cat-kicker">01 / ARTICLES</span>
+        <strong>文章目录</strong>
+        <span class="cat-sub">微信公众号 · 勇气行动</span>
+      </button>
+      <button type="button" class="cat-btn" data-cat="videos">
+        <span class="cat-kicker">02 / VIDEOS</span>
+        <strong>视频目录</strong>
+        <span class="cat-sub">B 站 · 勇气行动</span>
+      </button>
+    </div>
     <div class="search-meta" id="searchMeta"></div>
     <div class="post-list" id="postList" style="display:none"></div>
+    <div class="pager" id="pager" style="display:none"></div>
     <div class="search-hint" id="searchHint">
-      共收录 <strong id="postCount">0</strong> 篇内容。<br />
-      在上面的搜索框输入关键词，就能找到我写过的相关文章。
+      选择上方目录，输入关键词搜索。
     </div>
   </div>
 </section>
@@ -701,7 +736,7 @@
 <script>
 /* =========================================================
    ★★★ 内容配置区：以后你只需要改这里 ★★★
-   - POSTS：你的文章/视频目录。加一条 = 复制一行改四个字段。
+   - ARTICLES / VIDEOS：文章（公众号）/ 视频（B站）两个目录，加一条 = 复制一行改五个字段。
      date 用内容发布/更新的日期，搜索结果里会显示。
    - PLATFORMS：平台链接。url 留空 "" 会显示「链接待补」。
    ========================================================= */
@@ -716,22 +751,12 @@ const PLATFORMS = [
   { name: "B站",    account: "勇气行动", desc: "长视频：完整拆解一个话题", url: "" },
 ];
 
-// 文章/视频目录（搜索数据源）
-const POSTS = [
-  { title: "最新秦币自动化脚本下载",               summary: "适配云手机，复制后导入贝利自动 app 直接执行。",         platform: "语雀", date: "2025-07-30", url: "https://www.yuque.com/danhe/yqxd/bzwbh281ex85qmok" },
-  { title: "秦币自动化",                           summary: "秦币任务自动化教程，当前版本 v5.6.12。",               platform: "语雀", date: "2025-07-27", url: "https://www.yuque.com/danhe/yqxd/hgg34lcy24chmpql" },
-  { title: "话费中阶玩法 · 秦币任务（节流）",       summary: "做任务攒秦币换话费，从基础任务到进阶组合。",           platform: "语雀", date: "2025-07-11", url: "https://www.yuque.com/danhe/yqxd/dlvg86u04fm4fcet" },
-  { title: "话费高阶玩法 · 话费薅羊毛（开源）",     summary: "能反向赚话费的开源玩法合集，节流变开源。",             platform: "语雀", date: "2025-07-11", url: "https://www.yuque.com/danhe/yqxd/lpa9l9oog0dkca54" },
-  { title: "自动化相关",                           summary: "各类自动化工具与脚本玩法合集。",                       platform: "语雀", date: "2025-07-11", url: "https://www.yuque.com/danhe/yqxd/xozlsepwvx6fxgzh" },
-  { title: "话费入门玩法 · 折扣充话费（节流）",     summary: "移动官方折扣充值渠道教程，每月固定开销直接降。",       platform: "语雀", date: "2025-03-25", url: "https://www.yuque.com/danhe/yqxd/xmkpv74gbysr6110" },
-  { title: "陕西移动活动大全（入门/中阶/高阶）",   summary: "陕西移动各类活动汇总，从入门到高阶一次看全。",         platform: "语雀", date: "2025-03-25", url: "https://www.yuque.com/danhe/yqxd/ttnf35b4r2pldpii" },
-  { title: "云手机云电脑相关",                     summary: "云手机/云电脑的选用与搭建，自动化跑任务的基础设施。", platform: "语雀", date: "2025-03-24", url: "https://www.yuque.com/danhe/yqxd/pmdrp13k8tewol9l" },
-  { title: "云端私人网址仓库",                     summary: "我常用和推荐的实用网址导航，云端随时访问。",           platform: "语雀", date: "2026-01-08", url: "https://www.yuque.com/danhe/yqxd/ye2dd5vwiev4ydoe" },
-  { title: "单核的勇气行动公众号入口",             summary: "扫码直达勇气行动公众号，薅羊毛社区总入口。",           platform: "语雀", date: "2024-10-06", url: "https://www.yuque.com/danhe/yqxd/tnupzgoy8xv82gyt" },
+// 两个目录（搜索数据源）：文章 = 微信公众号「勇气行动」，视频 = B 站「勇气行动」
+// 加一条 = 复制一行改五个字段：title / summary / platform / date / url
+const ARTICLES = [
 ];
-
-// 搜索框下方的快捷关键词（点击直接搜）
-const QUICK_KEYWORDS = ["话费", "秦币", "自动化", "活动", "云手机", "脚本"];
+const VIDEOS = [
+];
 
 // 价值观：左右标签配对（左 = 理想主义 → 右 = 现实主义），用户可自行增删
 const VALUE_PAIRS = [
@@ -807,38 +832,87 @@ document.querySelectorAll("[data-plat-link]").forEach((a) => {
   }
 });
 
-// 内容搜索
+// 内容搜索：文章 / 视频两个目录 + 每页 10 条分页
+const PAGE_SIZE = 10;
 const postList = $("#postList");
 const searchHint = $("#searchHint");
 const searchMeta = $("#searchMeta");
+const pager = $("#pager");
 const input = $("#searchInput");
-$("#postCount").textContent = POSTS.length;
+const catalogBtns = $("#catalogSwitch").querySelectorAll(".cat-btn");
+let activeCat = "articles";
+let curPage = 1;
+let keyword = "";
 
-function renderResults(list, keyword) {
+function currentList() { return activeCat === "articles" ? ARTICLES : VIDEOS; }
+function currentLabel() { return activeCat === "articles" ? "文章目录 · 微信公众号「勇气行动」" : "视频目录 · B 站「勇气行动」"; }
+function filtered() {
+  if (!keyword) return currentList();
+  const kw = keyword.toLowerCase();
+  return currentList().filter((p) => (p.title + p.summary + p.platform).toLowerCase().includes(kw));
+}
+
+function renderPager(pages) {
+  pager.innerHTML = "";
+  if (pages <= 1) { pager.style.display = "none"; return; }
+  pager.style.display = "flex";
+  const addBtn = (label, page, disabled) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = label; b.disabled = disabled;
+    b.addEventListener("click", () => { curPage = page; renderCatalog(); });
+    pager.appendChild(b);
+  };
+  addBtn("首页", 1, curPage <= 1);
+  addBtn("上一页", curPage - 1, curPage <= 1);
+  const jump = document.createElement("span");
+  jump.className = "page-jump";
+  jump.innerHTML = '第 <input id="pageInput" type="number" min="1" max="' + pages +
+    '" value="' + curPage + '" aria-label="页码" /> / ' + pages + ' 页';
+  pager.appendChild(jump);
+  const go = () => {
+    const v = parseInt($("#pageInput").value, 10);
+    if (Number.isNaN(v)) return;
+    curPage = Math.min(pages, Math.max(1, v));
+    renderCatalog();
+  };
+  $("#pageInput").addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+  $("#pageInput").addEventListener("change", go);
+  addBtn("下一页", curPage + 1, curPage >= pages);
+  addBtn("末页", pages, curPage >= pages);
+}
+
+function renderCatalog() {
+  const all = filtered();
+  const total = all.length;
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  curPage = Math.min(pages, Math.max(1, curPage));
+  document.querySelectorAll(".search-empty.tmp").forEach((e) => e.remove());
   postList.innerHTML = "";
+
+  if (!total) {
+    postList.style.display = "none";
+    searchMeta.style.display = "none";
+    pager.style.display = "none";
+    searchHint.style.display = "";
+    searchHint.innerHTML = keyword
+      ? "没有找到「" + keyword + "」相关的内容。<br/>换个关键词试试，或切换目录。"
+      : currentLabel() + " · 暂无条目。<br/>真实链接登记后自动显示在这里。";
+    return;
+  }
+
   searchHint.style.display = "none";
   postList.style.display = "";
   searchMeta.style.display = "flex";
-  searchMeta.innerHTML = "<span>找到 " + list.length + " 篇「" + keyword + "」相关内容</span><span>按更新时间排序</span>";
-  if (!list.length) {
-    postList.style.display = "none";
-    searchMeta.style.display = "none";
-    const empty = document.createElement("div");
-    empty.className = "search-empty";
-    empty.innerHTML = "没有找到「" + keyword + "」相关的内容。<br/>换个关键词试试，或者去公众号翻一翻。";
-    postList.after(empty);
-    const prev = document.querySelector(".search-empty.tmp");
-    if (prev && prev !== empty) prev.remove();
-    empty.classList.add("tmp");
-    return;
-  }
-  document.querySelectorAll(".search-empty.tmp").forEach((e) => e.remove());
-  list.forEach((p, i) => {
+  searchMeta.innerHTML = "<span>" + (keyword ? "找到 " + total + " 条「" + keyword + "」相关内容" : currentLabel() + " · 共 " + total + " 条") +
+    "</span><span>第 " + curPage + " / " + pages + " 页 · 按更新时间排序</span>";
+
+  const start = (curPage - 1) * PAGE_SIZE;
+  all.slice(start, start + PAGE_SIZE).forEach((p, i) => {
     const el = document.createElement("a");
     el.className = "post" + (p.url ? "" : " empty-link");
     if (p.url) { el.href = p.url; el.target = "_blank"; el.rel = "noopener"; }
     el.innerHTML =
-      '<span class="p-no">' + String(i + 1).padStart(2, "0") + '</span>' +
+      '<span class="p-no">' + String(start + i + 1).padStart(2, "0") + '</span>' +
       '<span class="p-main"><span class="p-title">' + p.title + '</span>' +
       '<div class="p-sum">' + p.summary + '</div></span>' +
       '<span class="p-meta"><span class="tag plat">' + p.platform + '</span>' +
@@ -847,41 +921,17 @@ function renderResults(list, keyword) {
       '<span class="p-arr">' + (p.url ? "↗" : "·") + '</span>';
     postList.appendChild(el);
   });
+  renderPager(pages);
 }
 
-function doSearch(keyword) {
-  const kw = keyword.trim();
-  if (!kw) {
-    postList.style.display = "none";
-    postList.innerHTML = "";
-    searchMeta.style.display = "none";
-    searchHint.style.display = "";
-    document.querySelectorAll(".search-empty.tmp").forEach((e) => e.remove());
-    return;
-  }
-  const lowered = kw.toLowerCase();
-  const hits = POSTS.filter((p) =>
-    (p.title + p.summary + p.platform).toLowerCase().includes(lowered)
-  );
-  renderResults(hits, kw);
-}
-
-input.addEventListener("input", () => doSearch(input.value));
-
-// 快捷关键词
-const quickTags = $("#quickTags");
-QUICK_KEYWORDS.forEach((kw) => {
-  const b = document.createElement("button");
-  b.type = "button";
-  b.textContent = kw;
-  b.addEventListener("click", () => {
-    input.value = kw;
-    doSearch(kw);
-    quickTags.querySelectorAll("button").forEach((x) => x.classList.remove("active"));
-    b.classList.add("active");
-  });
-  quickTags.appendChild(b);
-});
+input.addEventListener("input", () => { keyword = input.value.trim(); curPage = 1; renderCatalog(); });
+catalogBtns.forEach((btn) => btn.addEventListener("click", () => {
+  activeCat = btn.dataset.cat;
+  catalogBtns.forEach((x) => x.classList.toggle("active", x === btn));
+  input.value = ""; keyword = ""; curPage = 1;
+  renderCatalog();
+}));
+renderCatalog();
 
 // 左右配对渲染（胶囊流式）
 const vPairs = $("#vPairs");
