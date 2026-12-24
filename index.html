@@ -410,6 +410,7 @@
     padding: 3px 10px; margin-bottom: 8px;
   }
   .tool .t-mid .t-name { font-family: var(--serif); font-weight: 900; font-size: 21px; margin-bottom: 8px; }
+  .tool .t-mid .t-name .t-sub { color: var(--accent); }
   .tool .t-mid .t-desc { font-size: 13px; color: var(--muted); line-height: 1.75; max-width: 620px; }
   .tool .t-actions { display: flex; flex-direction: column; gap: 10px; }
   .tool .t-cta {
@@ -841,8 +842,8 @@ const TOOLS = [
   {
     icon: "链",
     tag: "在线工具 · 网址收藏",
-    name: "LinkBook",
-    desc: "我的个人网址收藏工具。集中收藏和管理常用网站，支持分组、标签与 AI 智能搜索，点开即用。",
+    name: 'LinkBook <span class="t-sub">（你的个人网址收藏工具）</span>',
+    desc: "个人网址收藏工具。集中收藏和管理常用网站，支持分组、标签与 AI 智能搜索，点开即用。",
     links: [
       { cta: "打开 LinkBook ↗", url: "https://link.6014590.xyz/", primary: true },
     ],
