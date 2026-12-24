@@ -404,6 +404,8 @@
     background: var(--accent); color: #fff; border-radius: 14px;
     font-family: var(--serif); font-weight: 900; font-size: 30px; line-height: 1;
   }
+  .tool .t-icon.en { font-family: var(--mono); font-size: 22px; font-weight: 700; letter-spacing: .5px; }
+  .tool .t-icon.mini { font-family: var(--mono); font-size: 15px; font-weight: 700; letter-spacing: -.5px; }
   .tool .t-mid .t-tag {
     display: inline-block; font-family: var(--mono); font-size: 11px; letter-spacing: 1px;
     color: var(--accent); border: 1px solid var(--accent); border-radius: 20px;
@@ -831,7 +833,7 @@ const VALUE_LINKS = [
 // 工具箱：免费开源工具，点按钮直达下载/仓库。加一个工具 = 复制一个对象改字段；links 可放多个按钮。
 const TOOLS = [
   {
-    icon: "幕",
+    icon: "YB",
     tag: "本地工具 · 免费开源",
     name: "YB 字幕提取工具",
     desc: "把 YouTube / B站视频一键转成带时间戳的纯文字稿。绿色版解压双击就能用，不用装 Python；有现成字幕直接抓，没有就自动用 AI 语音转写。全程本地运行、识别不联网、免费。做内容拆解、喂给 AI 分析，粘个链接就行。",
@@ -840,7 +842,7 @@ const TOOLS = [
     ],
   },
   {
-    icon: "链",
+    icon: "Link",
     tag: "在线工具 · 网址收藏",
     name: 'LinkBook <span class="t-sub">（你的个人网址收藏工具）</span>',
     desc: "个人网址收藏工具。集中收藏和管理常用网站，支持分组、标签与 AI 智能搜索，点开即用。",
@@ -1041,7 +1043,8 @@ TOOLS.forEach((t) => {
     '" target="_blank" rel="noopener">' + l.cta + '</a>'
   ).join("");
   el.innerHTML =
-    '<span class="t-icon">' + t.icon + '</span>' +
+    '<span class="t-icon' + (t.icon.length > 2 ? ' mini' : t.icon.length > 1 ? ' en' : '') +
+      '">' + t.icon + '</span>' +
     '<span class="t-mid"><div class="t-tag">' + t.tag + '</div>' +
     '<div class="t-name">' + t.name + '</div>' +
     '<div class="t-desc">' + t.desc + '</div></span>' +
